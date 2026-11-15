@@ -35,6 +35,5 @@ const Color MAGENTA = Color{ 255, 0, 255, 255 };
 const Color RAYWHITE = Color{ 245, 245, 245, 255 };
 
 // --- raylib math constants ---
-const f32 PI = 3.14159265358979323846f;
 const f32 DEG2RAD = 3.14159265358979323846f / 180.0f;
 const f32 RAD2DEG = 180.0f / 3.14159265358979323846f;

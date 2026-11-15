@@ -9414,7 +9414,7 @@ Matrix MatrixCompose(Vector3 translation, Quaternion rotation, Vector3 scale) {
 // Decompose a transformation matrix into its rotational, translational and scaling components and remove shear
 // TODO: This function is not following raymath conventions defined in header: NOT self-contained
 void MatrixDecompose(Matrix mat, Vector3* translation, Quaternion* rotation, Vector3* scale) {
-    var eps = cast(f32, 1.0e-9);
+    f32 eps = cast(f32, 1.0e-9);
     translation.x = mat.m12;
     translation.y = mat.m13;
     translation.z = mat.m14;
@@ -10305,21 +10305,21 @@ i32 sinfl_decompress(u8* out, i32 cap, u8* in, i32 size) {
                                     lens[n++] = cast(u8, sym);
                                 }
                                 case 16: {
-                                    for i = 3 + sinfl_get(&s, 2); i != 0; i-- {
+                                    for i = 3 + sinfl_get(&s, 2); i != 0; n++ {
                                         lens[n] = lens[n - 1];
-                                        n++;
+                                        i--;
                                     }
                                 }
                                 case 17: {
-                                    for i = 3 + sinfl_get(&s, 3); i != 0; i-- {
+                                    for i = 3 + sinfl_get(&s, 3); i != 0; n++ {
                                         lens[n] = 0;
-                                        n++;
+                                        i--;
                                     }
                                 }
                                 case 18: {
-                                    for i = 11 + sinfl_get(&s, 7); i != 0; i-- {
+                                    for i = 11 + sinfl_get(&s, 7); i != 0; n++ {
                                         lens[n] = 0;
-                                        n++;
+                                        i--;
                                     }
                                 }
                             }
@@ -10542,7 +10542,7 @@ void sdefl_heap_sort(u32* A, u32 n) {
 
 u32 sdefl_sort_sym(u32 sym_cnt, u32* freqs, u8* lens, u32* sym_out) {
     u32[288] cnts;
-    u32 cnt_num = sym_cnt + cast(u32, 3 / 4) + 3 & cast(u32, ~3);
+    u32 cnt_num = sym_cnt + 3 / 4 + 3 & cast(u32, ~3);
     u32 used_sym = 0;
     u32 sym;
     u32 i;
@@ -10648,7 +10648,7 @@ u32 sdefl_rev(u32 c, u8 n) {
     c = (c & 0x3333) << 2 | (c & 0xCCCC) >> 2;
     c = (c & 0x0F0F) << 4 | (c & 0xF0F0) >> 4;
     c = (c & 0x00FF) << 8 | (c & 0xFF00) >> 8;
-    return c >> 16 - n;
+    return c >> cast(u32, 16 - cast(i32, n));
 }
 
 void sdefl_huff(u8* lens, u32* codes, u32* freqs, u32 num_syms, u32 max_code_len) {
@@ -11302,6 +11302,10 @@ DIR* opendir(u8* name) {
                 dir = null;
                 errno = ENOMEM;
             }
+        } else {
+            free(dir);
+            dir = null;
+            errno = ENOMEM;
         }
     } else {
         errno = EINVAL;
@@ -14180,7 +14184,7 @@ private {
 u8* strprbrk(u8* text, u8* charset) {
     u8* latestMatch = null;
     for ; text != null; latestMatch = text++ {
-        text = strpbrk(text, charset);
+        text = cast(u8*, strpbrk(text, charset));
         if text == null {
             break;
         }
@@ -14620,7 +14624,7 @@ u8* DecodeDataBase64(u8* text, i32* outputSize) {
 
 // Compute CRC32 hash code
 u32 ComputeCRC32(u8* data, i32 dataSize) {
-    var crc = cast(u32, ~0);
+    u32 crc = cast(u32, ~0);
     for i32 i = 0; i < dataSize; i++ {
         crc = crc >> 8 ^ ComputeCRC32__crcTable[data[i] ^ crc & 0xff];
     }
@@ -14706,7 +14710,7 @@ u32* ComputeSHA1(u8* data, i32 dataSize) {
     var msg = cast(u8*, new(u8[newDataSize]));
     memcpy(msg, data, cast(u64, dataSize));
     msg[dataSize] = 128;
-    u64 bitsLen = 8 * dataSize;
+    u64 bitsLen = 8 * cast(u64, dataSize);
     msg[newDataSize - 1] = cast(u8, bitsLen);
     msg[newDataSize - 2] = cast(u8, bitsLen >> 8);
     msg[newDataSize - 3] = cast(u8, bitsLen >> 16);
@@ -14772,7 +14776,7 @@ u32* ComputeSHA256(u8* data, i32 dataSize) {
     ComputeSHA256__hash[5] = 0x9b05688c;
     ComputeSHA256__hash[6] = 0x1f83d9ab;
     ComputeSHA256__hash[7] = 0x5be0cd19;
-    u64 bitLen = 8 * dataSize;
+    u64 bitLen = 8 * cast(u64, dataSize);
     var paddedSize = cast(u64, dataSize + sizeof(dataSize));
     paddedSize += 64 - paddedSize % 64;
     var buffer = new(u8[paddedSize]);
@@ -14859,7 +14863,7 @@ AutomationEventList LoadAutomationEventList(u8* fileName) {
                     default: {
                     }
                 }
-                result = fgets(buffer, 256, raeFile);
+                result = cast(u8*, fgets(buffer, 256, raeFile));
                 if result != buffer {
                 }
             }
@@ -17677,105 +17681,105 @@ u8* stbi__convert_format(u8* data, i32 img_n, i32 req_comp, u32 x, u32 y) {
         u8* dest = good + cast(u32, j) * x * cast(u32, req_comp);
         switch img_n * 8 + req_comp {
             case 1 * 8 + 2: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 2 {
                     dest[0] = src[0];
                     dest[1] = 255;
+                    --i;
                     src += 1;
-                    dest += 2;
                 }
             }
             case 1 * 8 + 3: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 3 {
                     dest[2] = src[0];
                     dest[1] = dest[2];
                     dest[0] = dest[1];
+                    --i;
                     src += 1;
-                    dest += 3;
                 }
             }
             case 1 * 8 + 4: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 4 {
                     dest[2] = src[0];
                     dest[1] = dest[2];
                     dest[0] = dest[1];
                     dest[3] = 255;
+                    --i;
                     src += 1;
-                    dest += 4;
                 }
             }
             case 2 * 8 + 1: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 1 {
                     dest[0] = src[0];
+                    --i;
                     src += 2;
-                    dest += 1;
                 }
             }
             case 2 * 8 + 3: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 3 {
                     dest[2] = src[0];
                     dest[1] = dest[2];
                     dest[0] = dest[1];
+                    --i;
                     src += 2;
-                    dest += 3;
                 }
             }
             case 2 * 8 + 4: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 4 {
                     dest[2] = src[0];
                     dest[1] = dest[2];
                     dest[0] = dest[1];
                     dest[3] = src[1];
+                    --i;
                     src += 2;
-                    dest += 4;
                 }
             }
             case 3 * 8 + 4: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 4 {
                     dest[0] = src[0];
                     dest[1] = src[1];
                     dest[2] = src[2];
                     dest[3] = 255;
+                    --i;
                     src += 3;
-                    dest += 4;
                 }
             }
             case 3 * 8 + 1: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 1 {
                     dest[0] = stbi__compute_y(cast(i32, src[0]), cast(i32, src[1]), cast(i32, src[2]));
+                    --i;
                     src += 3;
-                    dest += 1;
                 }
             }
             case 3 * 8 + 2: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 2 {
                     dest[0] = stbi__compute_y(cast(i32, src[0]), cast(i32, src[1]), cast(i32, src[2]));
                     dest[1] = 255;
+                    --i;
                     src += 3;
-                    dest += 2;
                 }
             }
             case 4 * 8 + 1: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 1 {
                     dest[0] = stbi__compute_y(cast(i32, src[0]), cast(i32, src[1]), cast(i32, src[2]));
+                    --i;
                     src += 4;
-                    dest += 1;
                 }
             }
             case 4 * 8 + 2: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 2 {
                     dest[0] = stbi__compute_y(cast(i32, src[0]), cast(i32, src[1]), cast(i32, src[2]));
                     dest[1] = src[3];
+                    --i;
                     src += 4;
-                    dest += 2;
                 }
             }
             case 4 * 8 + 3: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 3 {
                     dest[0] = src[0];
                     dest[1] = src[1];
                     dest[2] = src[2];
+                    --i;
                     src += 4;
-                    dest += 3;
                 }
             }
             default: {
@@ -17822,105 +17826,105 @@ stbi__uint16* stbi__convert_format16(stbi__uint16* data, i32 img_n, i32 req_comp
         stbi__uint16* dest = good + cast(u32, j) * x * cast(u32, req_comp);
         switch img_n * 8 + req_comp {
             case 1 * 8 + 2: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 2 {
                     dest[0] = src[0];
                     dest[1] = 0xffff;
+                    --i;
                     src += 1;
-                    dest += 2;
                 }
             }
             case 1 * 8 + 3: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 3 {
                     dest[2] = src[0];
                     dest[1] = dest[2];
                     dest[0] = dest[1];
+                    --i;
                     src += 1;
-                    dest += 3;
                 }
             }
             case 1 * 8 + 4: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 4 {
                     dest[2] = src[0];
                     dest[1] = dest[2];
                     dest[0] = dest[1];
                     dest[3] = 0xffff;
+                    --i;
                     src += 1;
-                    dest += 4;
                 }
             }
             case 2 * 8 + 1: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 1 {
                     dest[0] = src[0];
+                    --i;
                     src += 2;
-                    dest += 1;
                 }
             }
             case 2 * 8 + 3: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 3 {
                     dest[2] = src[0];
                     dest[1] = dest[2];
                     dest[0] = dest[1];
+                    --i;
                     src += 2;
-                    dest += 3;
                 }
             }
             case 2 * 8 + 4: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 4 {
                     dest[2] = src[0];
                     dest[1] = dest[2];
                     dest[0] = dest[1];
                     dest[3] = src[1];
+                    --i;
                     src += 2;
-                    dest += 4;
                 }
             }
             case 3 * 8 + 4: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 4 {
                     dest[0] = src[0];
                     dest[1] = src[1];
                     dest[2] = src[2];
                     dest[3] = 0xffff;
+                    --i;
                     src += 3;
-                    dest += 4;
                 }
             }
             case 3 * 8 + 1: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 1 {
                     dest[0] = stbi__compute_y_16(cast(i32, src[0]), cast(i32, src[1]), cast(i32, src[2]));
+                    --i;
                     src += 3;
-                    dest += 1;
                 }
             }
             case 3 * 8 + 2: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 2 {
                     dest[0] = stbi__compute_y_16(cast(i32, src[0]), cast(i32, src[1]), cast(i32, src[2]));
                     dest[1] = 0xffff;
+                    --i;
                     src += 3;
-                    dest += 2;
                 }
             }
             case 4 * 8 + 1: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 1 {
                     dest[0] = stbi__compute_y_16(cast(i32, src[0]), cast(i32, src[1]), cast(i32, src[2]));
+                    --i;
                     src += 4;
-                    dest += 1;
                 }
             }
             case 4 * 8 + 2: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 2 {
                     dest[0] = stbi__compute_y_16(cast(i32, src[0]), cast(i32, src[1]), cast(i32, src[2]));
                     dest[1] = src[3];
+                    --i;
                     src += 4;
-                    dest += 2;
                 }
             }
             case 4 * 8 + 3: {
-                for i = cast(i32, x - 1); i >= 0; --i {
+                for i = cast(i32, x - 1); i >= 0; dest += 3 {
                     dest[0] = src[0];
                     dest[1] = src[1];
                     dest[2] = src[2];
+                    --i;
                     src += 4;
-                    dest += 3;
                 }
             }
             default: {
@@ -18072,12 +18076,12 @@ i32 stbi__zeof(stbi__zbuf* z) {
 }
 
 stbi_uc stbi__zget8(stbi__zbuf* z) {
-    return cast(stbi_uc, stbi__zeof(z) != 0 ? 0 : *z.zbuffer++);
+    return stbi__zeof(z) != 0 ? 0 : *z.zbuffer++;
 }
 
 void stbi__fill_bits(stbi__zbuf* z) {
     while true {
-        if z.code_buffer >= cast(u32, 1 << z.num_bits) {
+        if z.code_buffer >= 1 << z.num_bits {
             z.zbuffer = z.zbuffer_end;
             return;
         }
@@ -18747,29 +18751,29 @@ i32 stbi__create_png_image_raw(stbi__png* a, stbi_uc* raw, stbi__uint32 raw_len,
             var dest16 = cast(stbi__uint16*, dest);
             stbi__uint32 nsmp = x * cast(u32, img_n);
             if img_n == out_n {
-                for i = 0; i < nsmp; ++i {
+                for i = 0; i < nsmp; cur += 2 {
                     *dest16 = cast(stbi__uint16, cast(i32, cur[0]) << 8 | cur[1]);
+                    ++i;
                     ++dest16;
-                    cur += 2;
                 }
             } else {
                 assert(img_n + 1 == out_n);
                 if img_n == 1 {
-                    for i = 0; i < x; ++i {
+                    for i = 0; i < x; cur += 2 {
                         dest16[0] = cast(stbi__uint16, cast(i32, cur[0]) << 8 | cur[1]);
                         dest16[1] = 0xffff;
+                        ++i;
                         dest16 += 2;
-                        cur += 2;
                     }
                 } else {
                     assert(img_n == 3);
-                    for i = 0; i < x; ++i {
+                    for i = 0; i < x; cur += 6 {
                         dest16[0] = cast(stbi__uint16, cast(i32, cur[0]) << 8 | cur[1]);
                         dest16[1] = cast(stbi__uint16, cast(i32, cur[2]) << 8 | cur[3]);
                         dest16[2] = cast(stbi__uint16, cast(i32, cur[4]) << 8 | cur[5]);
                         dest16[3] = 0xffff;
+                        ++i;
                         dest16 += 4;
-                        cur += 6;
                     }
                 }
             }
@@ -19137,7 +19141,7 @@ i32 stbi__parse_png_file(stbi__png* z, i32 scan, i32 req_comp) {
                         }
                         return 1;
                     }
-                    if c.length > cast(u32, 1 << 30) {
+                    if c.length > 1 << 30 {
                         return stbi__err("IDAT size limit");
                     }
                     if cast(i32, ioff + c.length) < cast(i32, ioff) {
@@ -19781,10 +19785,10 @@ void ImageFormat(Image* image, i32 newFormat) {
                         {
                             i32 i = 0;
                             i32 k = 0;
-                            for ; i < image.width * image.height * 2; i += 2 {
+                            for ; i < image.width * image.height * 2; k++ {
                                 cast(u8*, image.data)[i] = cast(u8, (pixels[k].x * 0.299f + pixels[k].y * 0.587f + pixels[k].z * 0.114f) * 255.0f);
                                 cast(u8*, image.data)[i + 1] = cast(u8, pixels[k].w * 255.0f);
-                                k++;
+                                i += 2;
                             }
                         }
                     }
@@ -19809,11 +19813,11 @@ void ImageFormat(Image* image, i32 newFormat) {
                         {
                             i32 i = 0;
                             i32 k = 0;
-                            for ; i < image.width * image.height * 3; i += 3 {
+                            for ; i < image.width * image.height * 3; k++ {
                                 cast(u8*, image.data)[i] = cast(u8, pixels[k].x * 255.0f);
                                 cast(u8*, image.data)[i + 1] = cast(u8, pixels[k].y * 255.0f);
                                 cast(u8*, image.data)[i + 2] = cast(u8, pixels[k].z * 255.0f);
-                                k++;
+                                i += 3;
                             }
                         }
                     }
@@ -19856,12 +19860,12 @@ void ImageFormat(Image* image, i32 newFormat) {
                         {
                             i32 i = 0;
                             i32 k = 0;
-                            for ; i < image.width * image.height * 4; i += 4 {
+                            for ; i < image.width * image.height * 4; k++ {
                                 cast(u8*, image.data)[i] = cast(u8, pixels[k].x * 255.0f);
                                 cast(u8*, image.data)[i + 1] = cast(u8, pixels[k].y * 255.0f);
                                 cast(u8*, image.data)[i + 2] = cast(u8, pixels[k].z * 255.0f);
                                 cast(u8*, image.data)[i + 3] = cast(u8, pixels[k].w * 255.0f);
-                                k++;
+                                i += 4;
                             }
                         }
                     }
@@ -19880,11 +19884,11 @@ void ImageFormat(Image* image, i32 newFormat) {
                         {
                             i32 i = 0;
                             i32 k = 0;
-                            for ; i < image.width * image.height * 3; i += 3 {
+                            for ; i < image.width * image.height * 3; k++ {
                                 cast(f32*, image.data)[i] = pixels[k].x;
                                 cast(f32*, image.data)[i + 1] = pixels[k].y;
                                 cast(f32*, image.data)[i + 2] = pixels[k].z;
-                                k++;
+                                i += 3;
                             }
                         }
                     }
@@ -19895,12 +19899,12 @@ void ImageFormat(Image* image, i32 newFormat) {
                         {
                             i32 i = 0;
                             i32 k = 0;
-                            for ; i < image.width * image.height * 4; i += 4 {
+                            for ; i < image.width * image.height * 4; k++ {
                                 cast(f32*, image.data)[i] = pixels[k].x;
                                 cast(f32*, image.data)[i + 1] = pixels[k].y;
                                 cast(f32*, image.data)[i + 2] = pixels[k].z;
                                 cast(f32*, image.data)[i + 3] = pixels[k].w;
-                                k++;
+                                i += 4;
                             }
                         }
                     }
@@ -19919,11 +19923,11 @@ void ImageFormat(Image* image, i32 newFormat) {
                         {
                             i32 i = 0;
                             i32 k = 0;
-                            for ; i < image.width * image.height * 3; i += 3 {
+                            for ; i < image.width * image.height * 3; k++ {
                                 cast(u16*, image.data)[i] = FloatToHalf(pixels[k].x);
                                 cast(u16*, image.data)[i + 1] = FloatToHalf(pixels[k].y);
                                 cast(u16*, image.data)[i + 2] = FloatToHalf(pixels[k].z);
-                                k++;
+                                i += 3;
                             }
                         }
                     }
@@ -19934,12 +19938,12 @@ void ImageFormat(Image* image, i32 newFormat) {
                         {
                             i32 i = 0;
                             i32 k = 0;
-                            for ; i < image.width * image.height * 4; i += 4 {
+                            for ; i < image.width * image.height * 4; k++ {
                                 cast(u16*, image.data)[i] = FloatToHalf(pixels[k].x);
                                 cast(u16*, image.data)[i + 1] = FloatToHalf(pixels[k].y);
                                 cast(u16*, image.data)[i + 2] = FloatToHalf(pixels[k].z);
                                 cast(u16*, image.data)[i + 3] = FloatToHalf(pixels[k].w);
-                                k++;
+                                i += 4;
                             }
                         }
                     }
@@ -20060,7 +20064,7 @@ Image ImageFromChannel(Image image, i32 selectedChannel) {
             i32 i = 0;
             i32 k = 0;
             for ; i < image.width * image.height; i++ {
-                var pixelValue = cast(f32, -1);
+                f32 pixelValue = cast(f32, -1);
                 switch image.format {
                     case PIXELFORMAT_UNCOMPRESSED_GRAYSCALE: {
                         {
@@ -20433,10 +20437,10 @@ void ImageAlphaMask(Image* image, Image alphaMask) {
             {
                 i32 i = 0;
                 i32 k = 0;
-                for ; i < mask.width * mask.height || i < image.width * image.height; i++ {
+                for ; i < mask.width * mask.height || i < image.width * image.height; k += 2 {
                     data[k] = cast(u8*, image.data)[i];
                     data[k + 1] = cast(u8*, mask.data)[i];
-                    k += 2;
+                    i++;
                 }
             }
             free(image.data);
@@ -20449,9 +20453,9 @@ void ImageAlphaMask(Image* image, Image alphaMask) {
             {
                 i32 i = 0;
                 i32 k = 3;
-                for ; i < mask.width * mask.height || i < image.width * image.height; i++ {
+                for ; i < mask.width * mask.height || i < image.width * image.height; k += 4 {
                     cast(u8*, image.data)[k] = cast(u8*, mask.data)[i];
-                    k += 4;
+                    i++;
                 }
             }
         }
@@ -21013,9 +21017,9 @@ void ImageColorInvert(Image* image) {
     }
     Color* pixels = LoadImageColors(*image);
     for i32 i = 0; i < image.width * image.height; i++ {
-        pixels[i].r = cast(u8, 255 - pixels[i].r);
-        pixels[i].g = cast(u8, 255 - pixels[i].g);
-        pixels[i].b = cast(u8, 255 - pixels[i].b);
+        pixels[i].r = cast(u8, 255 - cast(i32, pixels[i].r));
+        pixels[i].g = cast(u8, 255 - cast(i32, pixels[i].g));
+        pixels[i].b = cast(u8, 255 - cast(i32, pixels[i].b));
     }
     i32 format_var = image.format;  // renamed from: format
     free(image.data);
@@ -21700,18 +21704,18 @@ void ImageDrawLine(Image* dst, i32 startPosX, i32 startPosY, i32 endPosX, i32 en
         {
             i32 i = 0;
             i32 j = 0;
-            for ; i != endVal; i += sgnInc {
+            for ; i != endVal; j += decInc {
                 ImageDrawPixel(dst, startPosX + (j >> 16), startPosY + i, color);
-                j += decInc;
+                i += sgnInc;
             }
         }
     } else {
         {
             i32 i = 0;
             i32 j = 0;
-            for ; i != endVal; i += sgnInc {
+            for ; i != endVal; j += decInc {
                 ImageDrawPixel(dst, startPosX + i, startPosY + (j >> 16), color);
-                j += decInc;
+                i += sgnInc;
             }
         }
     }
@@ -23676,16 +23680,16 @@ i32 stbtt__isfont(stbtt_uint8* font) {
     if font[0] == 49 && font[1] == 0 && font[2] == 0 && font[3] == 0 {
         return 1;
     }
-    if font[0] == cast(u8, "typ1"[0]) && font[1] == cast(u8, "typ1"[1]) && font[2] == cast(u8, "typ1"[2]) && font[3] == cast(u8, "typ1"[3]) {
+    if cast(i32, font[0]) == cast(i32, "typ1"[0]) && cast(i32, font[1]) == cast(i32, "typ1"[1]) && cast(i32, font[2]) == cast(i32, "typ1"[2]) && cast(i32, font[3]) == cast(i32, "typ1"[3]) {
         return 1;
     }
-    if font[0] == cast(u8, "OTTO"[0]) && font[1] == cast(u8, "OTTO"[1]) && font[2] == cast(u8, "OTTO"[2]) && font[3] == cast(u8, "OTTO"[3]) {
+    if cast(i32, font[0]) == cast(i32, "OTTO"[0]) && cast(i32, font[1]) == cast(i32, "OTTO"[1]) && cast(i32, font[2]) == cast(i32, "OTTO"[2]) && cast(i32, font[3]) == cast(i32, "OTTO"[3]) {
         return 1;
     }
     if font[0] == 0 && font[1] == 1 && font[2] == 0 && font[3] == 0 {
         return 1;
     }
-    if font[0] == cast(u8, "true"[0]) && font[1] == cast(u8, "true"[1]) && font[2] == cast(u8, "true"[2]) && font[3] == cast(u8, "true"[3]) {
+    if cast(i32, font[0]) == cast(i32, "true"[0]) && cast(i32, font[1]) == cast(i32, "true"[1]) && cast(i32, font[2]) == cast(i32, "true"[2]) && cast(i32, font[3]) == cast(i32, "true"[3]) {
         return 1;
     }
     return 0;
@@ -23698,7 +23702,7 @@ stbtt_uint32 stbtt__find_table(stbtt_uint8* data, stbtt_uint32 fontstart, u8* ta
     stbtt_int32 i;
     for i = 0; i < num_tables; ++i {
         stbtt_uint32 loc = tabledir + cast(u32, 16 * i);
-        if (data + loc + 0)[0] == cast(u8, tag[0]) && (data + loc + 0)[1] == cast(u8, tag[1]) && (data + loc + 0)[2] == cast(u8, tag[2]) && (data + loc + 0)[3] == cast(u8, tag[3]) {
+        if cast(i32, (data + loc + 0)[0]) == cast(i32, tag[0]) && cast(i32, (data + loc + 0)[1]) == cast(i32, tag[1]) && cast(i32, (data + loc + 0)[2]) == cast(i32, tag[2]) && cast(i32, (data + loc + 0)[3]) == cast(i32, tag[3]) {
             return ttULONG(data + loc + 8);
         }
     }
@@ -23709,7 +23713,7 @@ i32 stbtt_GetFontOffsetForIndex_internal(u8* font_collection, i32 index) {
     if stbtt__isfont(font_collection) != 0 {
         return index == 0 ? 0 : -1;
     }
-    if font_collection[0] == cast(u8, "ttcf"[0]) && font_collection[1] == cast(u8, "ttcf"[1]) && font_collection[2] == cast(u8, "ttcf"[2]) && font_collection[3] == cast(u8, "ttcf"[3]) {
+    if cast(i32, font_collection[0]) == cast(i32, "ttcf"[0]) && cast(i32, font_collection[1]) == cast(i32, "ttcf"[1]) && cast(i32, font_collection[2]) == cast(i32, "ttcf"[2]) && cast(i32, font_collection[3]) == cast(i32, "ttcf"[3]) {
         if ttULONG(font_collection + 4) == 0x00010000 || ttULONG(font_collection + 4) == 0x00020000 {
             stbtt_int32 n = ttLONG(font_collection + 8);
             if index >= n {
@@ -23725,7 +23729,7 @@ i32 stbtt_GetNumberOfFonts_internal(u8* font_collection) {
     if stbtt__isfont(font_collection) != 0 {
         return 1;
     }
-    if font_collection[0] == cast(u8, "ttcf"[0]) && font_collection[1] == cast(u8, "ttcf"[1]) && font_collection[2] == cast(u8, "ttcf"[2]) && font_collection[3] == cast(u8, "ttcf"[3]) {
+    if cast(i32, font_collection[0]) == cast(i32, "ttcf"[0]) && cast(i32, font_collection[1]) == cast(i32, "ttcf"[1]) && cast(i32, font_collection[2]) == cast(i32, "ttcf"[2]) && cast(i32, font_collection[3]) == cast(i32, "ttcf"[3]) {
         if ttULONG(font_collection + 4) == 0x00010000 || ttULONG(font_collection + 4) == 0x00020000 {
             return ttLONG(font_collection + 8);
         }
@@ -23735,7 +23739,7 @@ i32 stbtt_GetNumberOfFonts_internal(u8* font_collection) {
 
 stbtt__buf stbtt__get_subrs(stbtt__buf cff, stbtt__buf fontdict) {
     stbtt_uint32 subrsoff = 0;
-    stbtt_uint32[2] private_loc = {0, 0};
+    stbtt_uint32[2] private_loc;
     noinit stbtt__buf pdict;
     stbtt__dict_get_ints(&fontdict, 18, 2, private_loc);
     if !private_loc[1] || !private_loc[0] {
@@ -26023,7 +26027,7 @@ i32 stbtt_BakeFontBitmap_internal(u8* data, i32 offset, f32 pixel_height, u8* pi
 }
 
 void stbtt_GetBakedQuad(stbtt_bakedchar* chardata, i32 pw, i32 ph, i32 char_index, f32* xpos, f32* ypos, stbtt_aligned_quad* q, i32 opengl_fillrule) {
-    var d3d_bias = cast(f32, opengl_fillrule != 0 ? 0.0f : -0.5f);
+    f32 d3d_bias = opengl_fillrule != 0 ? 0.0f : -0.5f;
     f32 ipw = 1.0f / cast(f32, pw);
     f32 iph = 1.0f / cast(f32, ph);
     stbtt_bakedchar* b = chardata + char_index;
@@ -26491,8 +26495,8 @@ i32 stbtt__ray_intersect_bezier(f32* orig, f32* ray, f32* q0, f32* q1, f32* q2, 
     f32 a = q0perp - 2.0f * q1perp + q2perp;
     f32 b = q1perp - q0perp;
     f32 c = q0perp - roperp;
-    var s0 = cast(f32, 0.0);
-    var s1 = cast(f32, 0.0);
+    f32 s0 = cast(f32, 0.0);
+    f32 s1 = cast(f32, 0.0);
     i32 num_s = 0;
     if a != 0.0 {
         f32 discr = b * b - a * c;
@@ -27674,10 +27678,10 @@ Image GenImageFontAtlas(GlyphInfo* glyphs, Rectangle** glyphRecs, i32 glyphCount
     {
         i32 i = 0;
         i32 k = 0;
-        for ; i < atlas.width * atlas.height; i++ {
+        for ; i < atlas.width * atlas.height; k += 2 {
             dataGrayAlpha[k] = 255;
             dataGrayAlpha[k + 1] = cast(u8*, atlas.data)[i];
-            k += 2;
+            i++;
         }
     }
     free(atlas.data);
@@ -28294,7 +28298,7 @@ u8* TextReplace(u8* text, u8* search, u8* replacement) {
         replaceLen = cast(i32, TextLength(replacement));
         insertPoint = text;
         for count = 0; true; count++ {
-            tempPtr = strstr(insertPoint, search);
+            tempPtr = cast(u8*, strstr(insertPoint, search));
             if tempPtr == null {
                 break;
             }
@@ -28342,7 +28346,7 @@ u8* TextReplaceAlloc(u8* text, u8* search, u8* replacement) {
         replaceLen = cast(i32, TextLength(replacement));
         insertPoint = text;
         for count = 0; true; count++ {
-            temp = strstr(insertPoint, search);
+            temp = cast(u8*, strstr(insertPoint, search));
             if temp == null {
                 break;
             }
@@ -28383,7 +28387,7 @@ u8* TextReplaceBetween(u8* text, u8* begin, u8* end, u8* replacement) {
             if endIndex > -1 {
                 endIndex += beginIndex + beginLen;
                 var textLen = cast(i32, TextLength(text));
-                i32 replaceLen = replacement == null ? 0 : TextLength(replacement);
+                var replaceLen = cast(i32, replacement == null ? 0 : TextLength(replacement));
                 strncpy(TextReplaceBetween__buffer, text, cast(u64, beginIndex + beginLen));
                 if replacement != null {
                     strncpy(TextReplaceBetween__buffer + beginIndex + beginLen, replacement, cast(u64, replaceLen));
@@ -28409,7 +28413,7 @@ u8* TextReplaceBetweenAlloc(u8* text, u8* begin, u8* end, u8* replacement) {
             if endIndex > -1 {
                 endIndex += beginIndex + beginLen;
                 var textLen = cast(i32, TextLength(text));
-                i32 replaceLen = replacement == null ? 0 : TextLength(replacement);
+                var replaceLen = cast(i32, replacement == null ? 0 : TextLength(replacement));
                 i32 toreplaceLen = endIndex - beginIndex - beginLen;
                 result = new(u8[textLen + replaceLen - toreplaceLen + 1]);
                 strncpy(result, text, cast(u64, beginIndex + beginLen));
@@ -28586,7 +28590,7 @@ u8* TextToPascal(u8* text) {
         {
             i32 i = 1;
             i32 j = 1;
-            for ; i < 1024 - 1 && text[j] != 0; i++ {
+            for ; i < 1024 - 1 && text[j] != 0; j++ {
                 if text[j] != 95 {
                     TextToPascal__buffer[i] = text[j];
                 } else {
@@ -28597,7 +28601,7 @@ u8* TextToPascal(u8* text) {
                         TextToPascal__buffer[i] = text[j];
                     }
                 }
-                j++;
+                i++;
             }
         }
     }
@@ -28612,7 +28616,7 @@ u8* TextToSnake(u8* text) {
         {
             i32 i = 0;
             i32 j = 0;
-            for ; i < 1024 - 1 && text[j] != 0; i++ {
+            for ; i < 1024 - 1 && text[j] != 0; j++ {
                 if text[j] >= 65 && text[j] <= 90 {
                     if i >= 1 {
                         TextToSnake__buffer[i] = 95;
@@ -28622,7 +28626,7 @@ u8* TextToSnake(u8* text) {
                 } else {
                     TextToSnake__buffer[i] = text[j];
                 }
-                j++;
+                i++;
             }
         }
     }
@@ -28642,7 +28646,7 @@ u8* TextToCamel(u8* text) {
         {
             i32 i = 1;
             i32 j = 1;
-            for ; i < 1024 - 1 && text[j] != 0; i++ {
+            for ; i < 1024 - 1 && text[j] != 0; j++ {
                 if text[j] != 95 {
                     TextToCamel__buffer[i] = text[j];
                 } else {
@@ -28651,7 +28655,7 @@ u8* TextToCamel(u8* text) {
                         TextToCamel__buffer[i] = cast(u8, text[j] - 32);
                     }
                 }
-                j++;
+                i++;
             }
         }
     }
@@ -28936,7 +28940,7 @@ Font LoadBMFont(u8* fileName) {
     readBytes = GetLine(fileTextPtr, buffer, 256);
     fileTextPtr += readBytes + 1;
     readBytes = GetLine(fileTextPtr, buffer, 256);
-    searchPoint = strstr(buffer, "lineHeight");
+    searchPoint = cast(u8*, strstr(buffer, "lineHeight"));
     readVars = sscanf(searchPoint, "lineHeight=%i base=%i scaleW=%i scaleH=%i pages=%i", &fontSize, &base, &imWidth, &imHeight, &pageCount);
     fileTextPtr += readBytes + 1;
     if readVars < 4 {
@@ -28948,7 +28952,7 @@ Font LoadBMFont(u8* fileName) {
     }
     for i32 i = 0; i < pageCount; i++ {
         readBytes = GetLine(fileTextPtr, buffer, 256);
-        searchPoint = strstr(buffer, "file");
+        searchPoint = cast(u8*, strstr(buffer, "file"));
         readVars = sscanf(searchPoint, "file=\"%128[^\"]\"", imFileName[i]);
         fileTextPtr += readBytes + 1;
         if readVars < 1 {
@@ -28957,7 +28961,7 @@ Font LoadBMFont(u8* fileName) {
         }
     }
     readBytes = GetLine(fileTextPtr, buffer, 256);
-    searchPoint = strstr(buffer, "count");
+    searchPoint = cast(u8*, strstr(buffer, "count"));
     readVars = sscanf(searchPoint, "count=%i", &glyphCount);
     fileTextPtr += readBytes + 1;
     if readVars < 1 {
@@ -28978,10 +28982,10 @@ Font LoadBMFont(u8* fileName) {
             {
                 i32 p = 0;
                 i32 pi = 0;
-                for ; p < imFonts[i].width * imFonts[i].height * 2; p += 2 {
+                for ; p < imFonts[i].width * imFonts[i].height * 2; pi++ {
                     cast(u8*, imFontAlpha.data)[p] = 0xff;
                     cast(u8*, imFontAlpha.data)[p + 1] = cast(u8*, imFonts[i].data)[pi];
-                    pi++;
+                    p += 2;
                 }
             }
             UnloadImage(imFonts[i]);
@@ -30280,43 +30284,43 @@ bool ExportMesh(Mesh mesh, u8* fileName) {
         {
             i32 i = 0;
             i32 v = 0;
-            for ; i < mesh.vertexCount; i++ {
+            for ; i < mesh.vertexCount; v += 3 {
                 byteCount += sprintf(txtData + byteCount, "v %.6f %.6f %.6f\n", mesh.vertices[v], mesh.vertices[v + 1], mesh.vertices[v + 2]);
-                v += 3;
+                i++;
             }
         }
         {
             i32 i = 0;
             i32 v = 0;
-            for ; i < mesh.vertexCount; i++ {
+            for ; i < mesh.vertexCount; v += 2 {
                 byteCount += sprintf(txtData + byteCount, "vt %.6f %.6f\n", mesh.texcoords[v], mesh.texcoords[v + 1]);
-                v += 2;
+                i++;
             }
         }
         {
             i32 i = 0;
             i32 v = 0;
-            for ; i < mesh.vertexCount; i++ {
+            for ; i < mesh.vertexCount; v += 3 {
                 byteCount += sprintf(txtData + byteCount, "vn %.4f %.4f %.4f\n", mesh.normals[v], mesh.normals[v + 1], mesh.normals[v + 2]);
-                v += 3;
+                i++;
             }
         }
         if mesh.indices != null {
             {
                 i32 i = 0;
                 i32 v = 0;
-                for ; i < mesh.triangleCount; i++ {
+                for ; i < mesh.triangleCount; v += 3 {
                     byteCount += sprintf(txtData + byteCount, "f %i/%i/%i %i/%i/%i %i/%i/%i\n", mesh.indices[v] + 1, mesh.indices[v] + 1, mesh.indices[v] + 1, mesh.indices[v + 1] + 1, mesh.indices[v + 1] + 1, mesh.indices[v + 1] + 1, mesh.indices[v + 2] + 1, mesh.indices[v + 2] + 1, mesh.indices[v + 2] + 1);
-                    v += 3;
+                    i++;
                 }
             }
         } else {
             {
                 i32 i = 0;
                 i32 v = 1;
-                for ; i < mesh.triangleCount; i++ {
+                for ; i < mesh.triangleCount; v += 3 {
                     byteCount += sprintf(txtData + byteCount, "f %i/%i/%i %i/%i/%i %i/%i/%i\n", v, v, v, v + 1, v + 1, v + 1, v + 2, v + 2, v + 2);
-                    v += 3;
+                    i++;
                 }
             }
         }
@@ -30586,11 +30590,11 @@ void UpdateModelAnimationVertexBuffers(Model model) {
                 mesh.animNormals[vCounter + 1] = 0.0f;
                 mesh.animNormals[vCounter + 2] = 0.0f;
             }
-            for i32 j = 0; j < 4; j++ {
+            for i32 j = 0; j < 4; boneCounter++ {
                 boneWeight = mesh.boneWeights[boneCounter];
                 boneIndex = cast(i32, mesh.boneIndices[boneCounter]);
                 if boneWeight == 0.0f {
-                    boneCounter++;
+                    j++;
                     continue;
                 }
                 animVertex = Vector3{
@@ -30612,7 +30616,7 @@ void UpdateModelAnimationVertexBuffers(Model model) {
                     mesh.animNormals[vCounter + 1] += animNormal.y * boneWeight;
                     mesh.animNormals[vCounter + 2] += animNormal.z * boneWeight;
                 }
-                boneCounter++;
+                j++;
             }
         }
         if bufferUpdateRequired != 0 {
