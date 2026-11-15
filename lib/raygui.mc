@@ -4005,8 +4005,8 @@ void GuiDrawText(u8* text, Rectangle textBounds, i32 alignment, Color tint) {
             textBoundsWidthOffset = cast(f32, 16 * guiIconScale + 4);
         }
         i32 lineSize = 0;
-        for i32 c = 0; lines[i][c] != 0 && lines[i][c] != 10 && lines[i][c] != 13; c++ {
-            lineSize++;
+        for i32 c = 0; lines[i][c] != 0 && lines[i][c] != 10 && lines[i][c] != 13; lineSize++ {
+            c++;
         }
         f32 scaleFactor = cast(f32, GuiGetStyle(DEFAULT, TEXT_SIZE)) / cast(f32, guiFont.baseSize);
         i32 lastSpaceIndex = 0;
