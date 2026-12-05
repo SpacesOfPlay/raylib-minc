@@ -37,7 +37,6 @@ when os(windows) {
 when os(linux) {
     extern "libc.so.6" {
         i32 sscanf(u8* s, u8* fmt, ...);
-        i64 clock();
         i32 puts(u8* s);
         // malloc, calloc, realloc, free: provided by the runtime allocator.
         @must_use void* fopen(u8* path, u8* mode);
@@ -142,7 +141,21 @@ when os(windows) {
         return 0;
     }
 } else when os(linux) {
-    extern "libc.so.6" i32 clock_gettime(i32 clk_id, void* tp);
+    i32 clock_gettime(i32 clk_id, void* tp) {
+        return sys_clock_gettime(clk_id, tp) < 0 ? -1 : 0;
+    }
+    i64 time(i64* t) {
+        timespec ts;
+        if clock_gettime(0, &ts) != 0 { return -1; }
+        if t != null { *t = ts.tv_sec; }
+        return ts.tv_sec;
+    }
+    // Process CPU time in microseconds, as glibc's (CLOCKS_PER_SEC 1000000).
+    i64 clock() {
+        timespec ts;
+        if clock_gettime(2, &ts) != 0 { return -1; }
+        return ts.tv_sec * 1000000 + ts.tv_nsec / 1000;
+    }
 } else when os(macos) || os(ios) {
     extern "libSystem.B.dylib" i32 clock_gettime(i32 clk_id, void* tp);
 }
@@ -169,8 +182,9 @@ when os(linux) {
         i32 fseek(void* f, i64 off, i32 whence);
         i64 ftell(void* f);
         i32 feof(void* f);
-        i32 rename(u8* a, u8* b);
-        i64 time(i64* t);
+    }
+    i32 rename(u8* a, u8* b) {
+        return sys_renameat2(-100, a, -100, b, 0) < 0 ? -1 : 0;
     }
 }
 when os(android) {

@@ -3371,7 +3371,7 @@ void GuiLoadStyle(u8* fileName) {
     void* rgsFile = fopen(fileName, "rt");
     if rgsFile != null {
         u8[256] buffer;
-        fgets(buffer, 256, rgsFile);
+        ignore fgets(buffer, 256, rgsFile);
         if buffer[0] == 35 {
             i32 controlId = 0;
             i32 propertyId = 0;
@@ -3422,7 +3422,7 @@ void GuiLoadStyle(u8* fileName) {
                     default: {
                     }
                 }
-                fgets(buffer, 256, rgsFile);
+                ignore fgets(buffer, 256, rgsFile);
             }
         } else {
             tryBinary = true;
